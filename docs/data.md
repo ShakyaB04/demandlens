@@ -24,4 +24,4 @@ The raw workbook is not committed to Git. The source dataset has 1,067,371 trans
 
 The current MVP treats positive quantities on non-cancelled invoices as sales demand. It excludes invoice numbers beginning with C, negative or zero quantities, invalid prices, missing product identifiers, and invalid dates. These are modelling decisions, not universal truths; exclusion counts are recorded.
 
-A no-transaction day is filled with zero between a product's first and last observed sales dates. This can mean no demand, a stock-out, or incomplete recording. The data does not include inventory availability, so zero sales must not be interpreted as confirmed zero unmet demand.
+A no-transaction day is filled with zero from each selected product's first recorded sale through the common final date in the dataset. This keeps forecast cutoffs aligned across products, including trailing periods with no recorded sales. Such zeros may reflect no demand, a stock-out, discontinuation, or incomplete recording. The data does not include inventory availability, so zero sales must not be interpreted as confirmed zero unmet demand.
