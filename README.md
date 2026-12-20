@@ -23,7 +23,7 @@ Citation: Chen, D. (2012). *Online Retail II* [Dataset]. UCI Machine Learning Re
 
 1. Download and inspect the original workbook.
 2. Clean cancellations, returns, invalid quantities/prices, and missing product identifiers; publish counts for every exclusion.
-3. Aggregate positive quantities to daily product-level demand.
+3. Aggregate positive quantities to daily product-level demand and align selected products to the common dataset end, preserving trailing no-sale days for comparable forecast cutoffs.
 4. Build lagged, rolling, and calendar features using historical observations only.
 5. Compare naive and seasonal-naive baselines with tree-based regressors.
 6. Use chronological rolling-origin backtesting, never random shuffling.
@@ -78,7 +78,7 @@ tests/                Unit and modelling tests
 
 ## Limitations
 
-- The data does not include stock availability, so zero recorded sales does not prove zero unmet demand.
+- The data does not include stock availability, so zero recorded sales (including trailing zeros after a product's last sale) does not prove zero unmet demand or confirm product availability.
 - Cancellation and return records are excluded from the positive-demand target in this MVP; alternative treatments should be tested.
 - The illustrative reorder point assumes approximately normal, independent daily demand and should not be used operationally without further validation.
 - Forecast performance and any business impact must be reported from a reproducible run, not inferred from synthetic test data.
