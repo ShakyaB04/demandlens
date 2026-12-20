@@ -14,11 +14,13 @@ def test_cleaning_counts_returns_and_cancellations():
     assert stats["nonpositive_or_missing_quantity_rows"] == 1
     assert stats["missing_stock_code_rows"] == 1
 
-def test_daily_aggregation_fills_only_within_product_observation_window():
+def test_daily_aggregation_uses_common_dataset_end_for_selected_products():
     clean = pd.DataFrame({
-        "StockCode": ["A", "A", "B"], "date": pd.to_datetime(["2024-01-01", "2024-01-03", "2024-01-05"]),
+        "StockCode": ["A", "A", "B"],
+        "date": pd.to_datetime(["2024-01-01", "2024-01-03", "2024-01-05"]),
         "Quantity": [2, 4, 5],
     })
     daily = aggregate_daily_demand(clean, top_products=2)
     a = daily[daily["StockCode"] == "A"].sort_values("date")
-    assert a["demand"].tolist() == [2, 0, 4]
+    assert a["demand"].tolist() == [2, 0, 4, 0, 0]
+    assert a["date"].max() == pd.Timestamp("2024-01-05")
