@@ -62,8 +62,12 @@ def clean_transactions(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]
 
 
 def aggregate_daily_demand(clean: pd.DataFrame, top_products: int = 20) -> pd.DataFrame:
+    """Aggregate top products and align their series to a common dataset cutoff."""
     if top_products < 1:
         raise ValueError("top_products must be at least 1")
+    if clean.empty:
+        return pd.DataFrame(columns=["date", "StockCode", "demand"])
+
     totals = clean.groupby("StockCode")["Quantity"].sum().sort_values(ascending=False)
     products = totals.head(top_products).index
     selected = clean[clean["StockCode"].isin(products)]
@@ -72,10 +76,13 @@ def aggregate_daily_demand(clean: pd.DataFrame, top_products: int = 20) -> pd.Da
         .sum()
         .rename(columns={"Quantity": "demand"})
     )
+    dataset_end = pd.to_datetime(clean["date"]).max()
     output = []
     for code, group in daily.groupby("StockCode"):
         series = group.set_index("date")["demand"].sort_index()
-        index = pd.date_range(series.index.min(), series.index.max(), freq="D")
+        # Trailing zero sales are retained through the common dataset end so
+        # product forecast cutoffs align. They do not prove stock availability.
+        index = pd.date_range(series.index.min(), dataset_end, freq="D")
         part = series.reindex(index, fill_value=0).rename("demand").to_frame()
         part["StockCode"] = code
         part.index.name = "date"
